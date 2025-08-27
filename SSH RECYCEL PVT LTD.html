@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SSH</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin:0; background:#f4f4f9; }
+    header { background:#2c3e50; color:white; padding:15px; text-align:center; font-size:1.2em; }
+    nav { display:flex; flex-wrap:wrap; background:#34495e; }
+    nav button {
+      flex:1; padding:12px; border:none; background:#34495e; color:white;
+      cursor:pointer; font-size:0.9em;
+    }
+    nav button.active { background:#1abc9c; }
+    .container { padding:15px; }
+    .tab { display:none; }
+    form { background:white; padding:15px; border-radius:8px; margin-bottom:15px;
+           box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    form input, form select, form textarea {
+      width:100%; padding:8px; margin:6px 0; border:1px solid #ccc; border-radius:4px;
+    }
+    form button { background:#1abc9c; color:white; border:none; padding:10px 15px;
+                  border-radius:5px; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; background:white;
+            box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; font-size:0.9em; }
+    th { background:#2c3e50; color:white; }
+    td button { margin-right:5px; padding:4px 8px; font-size:0.8em; }
+    .dashboard-card {
+      background:white; padding:15px; border-radius:8px; margin:10px 0;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1); text-align:center;
+    }
+    .dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    @media(max-width:600px){
+      nav button { font-size:0.8em; padding:10px; }
+      th, td { font-size:0.8em; }
+    }
+  </style>
+</head>
+<body>
+  <header>SSH RECYCLE PVT LTD</header>
+  <nav>
+    <button onclick="openTab('dashboard')" class="active">Dashboard</button>
+    <button onclick="openTab('customers')">Customers</button>
+    <button onclick="openTab('vendors')">Vendors</button>
+    <button onclick="openTab('products')">Products</button>
+    <button onclick="openTab('purchases')">Purchases</button>
+    <button onclick="openTab('sales')">Sales</button>
+    <button onclick="openTab('inventory')">Inventory</button>
+    <button onclick="openTab('expenses')">Expenses</button>
+  </nav>
+  
+  <div class="container">
+    <!-- Dashboard -->
+    <div id="dashboard" class="tab" style="display:block;">
+      <h2>Dashboard</h2>
+      <div class="dashboard-grid">
+        <div class="dashboard-card"><h3>Total Sales</h3><p id="totalSales">0</p></div>
+        <div class="dashboard-card"><h3>Total Purchases</h3><p id="totalPurchases">0</p></div>
+        <div class="dashboard-card"><h3>Total Expenses</h3><p id="totalExpenses">0</p></div>
+        <div class="dashboard-card"><h3>Stock Value</h3><p id="stockValue">0</p></div>
+      </div>
+    </div>
+
+    <!-- Customers -->
+    <div id="customers" class="tab">
+      <h2>Customers</h2>
+      <form id="customerForm">
+        <input type="text" id="custName" placeholder="Name" required>
+        <input type="email" id="custEmail" placeholder="Email" required>
+        <input type="text" id="custMobile" placeholder="Mobile" required>
+        <input type="text" id="custAddress" placeholder="Address" required>
+        <input type="text" id="custGst" placeholder="GST Number">
+        <button type="submit">Add Customer</button>
+      </form>
+      <table id="customerTable">
+        <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Address</th><th>GST</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Vendors -->
+    <div id="vendors" class="tab">
+      <h2>Vendors</h2>
+      <form id="vendorForm">
+        <input type="text" id="vendorName" placeholder="Name" required>
+        <input type="email" id="vendorEmail" placeholder="Email" required>
+        <input type="text" id="vendorMobile" placeholder="Mobile" required>
+        <input type="text" id="vendorAddress" placeholder="Address" required>
+        <input type="text" id="vendorGst" placeholder="GST Number">
+        <button type="submit">Add Vendor</button>
+      </form>
+      <table id="vendorTable">
+        <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Address</th><th>GST</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Products -->
+    <div id="products" class="tab">
+      <h2>Products</h2>
+      <form id="productForm">
+        <input type="text" id="prodHSN" placeholder="HSN Code" required>
+        <input type="text" id="prodName" placeholder="Product Name" required>
+        <input type="number" id="prodCost" placeholder="Cost INR" required>
+        <input type="number" id="prodPrice" placeholder="Selling Price INR" required>
+        <button type="submit">Add Product</button>
+      </form>
+      <table id="productTable">
+        <thead><tr><th>HSN</th><th>Name</th><th>Cost</th><th>Price</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Purchases -->
+    <div id="purchases" class="tab">
+      <h2>Purchases</h2>
+      <form id="purchaseForm">
+        <input type="text" id="purHSN" placeholder="HSN Code" required>
+        <input type="text" id="purName" placeholder="Product Name" required>
+        <input type="text" id="purVendor" placeholder="Vendor" required>
+        <input type="date" id="purDate" required>
+        <input type="number" id="purUnits" placeholder="Units" required>
+        <input type="number" id="purCost" placeholder="Cost Amount INR" required>
+        <button type="submit">Add Purchase</button>
+      </form>
+      <table id="purchaseTable">
+        <thead><tr><th>HSN</th><th>Name</th><th>Vendor</th><th>Date</th><th>Units</th><th>Cost</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Sales -->
+    <div id="sales" class="tab">
+      <h2>Sales</h2>
+      <form id="salesForm">
+        <input type="text" id="saleCust" placeholder="Customer Name" required>
+        <input type="text" id="saleHSN" placeholder="HSN Code" required>
+        <input type="text" id="saleName" placeholder="Product Name" required>
+        <input type="date" id="saleDate" required>
+        <input type="number" id="saleStock" placeholder="Stock (Units)" required>
+        <input type="number" id="saleUnits" placeholder="Units" required>
+        <input type="number" id="salePrice" placeholder="Price" required>
+        <input type="number" id="saleAmount" placeholder="Amount INR" required>
+        <button type="submit">Add Sale</button>
+      </form>
+      <table id="salesTable">
+        <thead><tr><th>Customer</th><th>HSN</th><th>Name</th><th>Date</th><th>Stock</th><th>Units</th><th>Price</th><th>Amount</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Inventory -->
+    <div id="inventory" class="tab">
+      <h2>Inventory</h2>
+      <form id="inventoryForm">
+        <input type="text" id="invHSN" placeholder="HSN Code" required>
+        <input type="text" id="invName" placeholder="Product Name" required>
+        <input type="number" id="invCost" placeholder="Cost" required>
+        <input type="number" id="invPUnits" placeholder="Purchased Units" required>
+        <input type="number" id="invSUnits" placeholder="Sold Units" required>
+        <input type="number" id="invStock" placeholder="Stock" required>
+        <input type="number" id="invStockAmt" placeholder="Stock Amt INR" required>
+        <button type="submit">Add Inventory</button>
+      </form>
+      <table id="inventoryTable">
+        <thead><tr><th>HSN</th><th>Name</th><th>Cost</th><th>PUnits</th><th>SUnits</th><th>Stock</th><th>Stock Amt</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Expenses -->
+    <div id="expenses" class="tab">
+      <h2>Expenses</h2>
+      <form id="expenseForm">
+        <input type="date" id="expDate" required>
+        <input type="text" id="expName" placeholder="Expense Name" required>
+        <input type="number" id="expCost" placeholder="Cost" required>
+        <textarea id="expComments" placeholder="Comments"></textarea>
+        <button type="submit">Add Expense</button>
+      </form>
+      <table id="expenseTable">
+        <thead><tr><th>Date</th><th>Name</th><th>Cost</th><th>Comments</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const tabs=["customers","vendors","products","purchases","sales","inventory","expenses"];
+    function openTab(id){
+      document.querySelectorAll('.tab').forEach(t=>t.style.display="none");
+      document.getElementById(id).style.display="block";
+      document.getElementById("dashboard").style.display=(id==="dashboard")?"block":"none";
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+      event.target.classList.add('active');
+      updateDashboard();
+    }
+
+    function saveData(key,data){localStorage.setItem(key,JSON.stringify(data));}
+    function loadData(key){return JSON.parse(localStorage.getItem(key)||"[]");}
+
+    function renderTable(key,tableId,fields){
+      const data=loadData(key),tbody=document.querySelector(`#${tableId} tbody`);
+      tbody.innerHTML="";
+      data.forEach((row,i)=>{
+        const tr=document.createElement("tr");
+        fields.forEach(f=>{const td=document.createElement("td");td.textContent=row[f];tr.appendChild(td);});
+        const td=document.createElement("td");
+        const eBtn=document.createElement("button");eBtn.textContent="Edit";eBtn.onclick=()=>editRow(key,tableId,i,fields);
+        const dBtn=document.createElement("button");dBtn.textContent="Delete";dBtn.onclick=()=>deleteRow(key,tableId,i,fields);
+        td.appendChild(eBtn);td.appendChild(dBtn);tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addFormHandler(formId,key,fields,tableId){
+      document.getElementById(formId).onsubmit=function(e){
+        e.preventDefault();
+        const obj={};fields.forEach(f=>obj[f]=document.getElementById(f).value);
+        const data=loadData(key);data.push(obj);saveData(key,data);
+        this.reset();renderTable(key,tableId,fields);updateDashboard();
+      }
+    }
+
+    function editRow(key,tableId,index,fields){
+      const data=loadData(key);const row=data[index];
+      fields.forEach(f=>document.getElementById(f).value=row[f]);
+      deleteRow(key,tableId,index,fields);
+    }
+
+    function deleteRow(key,tableId,index,fields){
+      const data=loadData(key);data.splice(index,1);saveData(key,data);
+      renderTable(key,tableId,fields);updateDashboard();
+    }
+
+    function updateDashboard(){
+      let sales=loadData("sales").reduce((s,r)=>s+parseFloat(r.saleAmount||0),0);
+      let purchases=loadData("purchases").reduce((s,r)=>s+parseFloat(r.purCost||0),0);
+      let expenses=loadData("expenses").reduce((s,r)=>s+parseFloat(r.expCost||0),0);
+      let stockValue=loadData("inventory").reduce((s,r)=>s+parseFloat(r.invStockAmt||0),0);
+      document.getElementById("totalSales").textContent=sales.toFixed(2);
+      document.getElementById("totalPurchases").textContent=purchases.toFixed(2);
+      document.getElementById("totalExpenses").textContent=expenses.toFixed(2);
+      document.getElementById("stockValue").textContent=stockValue.toFixed(2);
+    }
+
+    // Attach handlers
+    addFormHandler("customerForm","customers",["custName","custEmail","custMobile","custAddress","custGst"],"customerTable");
+    addFormHandler("vendorForm","vendors",["vendorName","vendorEmail","vendorMobile","vendorAddress","vendorGst"],"vendorTable");
+    addFormHandler("productForm","products",["prodHSN","prodName","prodCost","prodPrice"],"productTable");
+    addFormHandler("purchaseForm","purchases",["purHSN","purName","purVendor","purDate","purUnits","purCost"],"purchaseTable");
+    addFormHandler("salesForm","sales",["saleCust","saleHSN","saleName","saleDate","saleStock","saleUnits","salePrice","saleAmount"],"salesTable");
+    addFormHandler("inventoryForm","inventory",["invHSN","invName","invCost","invPUnits","invSUnits","invStock","invStockAmt"],"inventoryTable");
+    addFormHandler("expenseForm","expenses",["expDate","expName","expCost","expComments"],"expenseTable");
+
+    // Initial render
+    renderTable("customers","customerTable",["custName","custEmail","custMobile","custAddress","custGst"]);
+    renderTable("vendors","vendorTable",["vendorName","vendorEmail","vendorMobile","vendorAddress","vendorGst"]);
+    renderTable("products","productTable",["prodHSN","prodName","prodCost","prodPrice"]);
+    renderTable("purchases","purchaseTable",["purHSN","purName","purVendor","purDate","purUnits","purCost"]);
+    renderTable("sales","salesTable",["saleCust","saleHSN","saleName","saleDate","saleStock","saleUnits","salePrice","saleAmount"]);
+    renderTable("inventory","inventoryTable",["invHSN","invName","invCost","invPUnits","invSUnits","invStock","invStockAmt"]);
+    renderTable("expenses","expenseTable",["expDate","expName","expCost","expComments"]);
+    updateDashboard();
+  </script>
+</body>
+</html>
